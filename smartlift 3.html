@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTLIFT — Умная реклама в каждом лифте</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #060d1a;
+  --bg2: #0a1628;
+  --bg3: #0f1f38;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --green: #25d366;
+  --white: #f0f4ff;
+  --muted: #7a9bc0;
+  --border: rgba(0,212,255,0.15);
+  --glow: 0 0 30px rgba(0,212,255,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Exo 2',sans-serif;
+  overflow-x:hidden;
+}
+
+/* BACKGROUND GRID */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(6,13,26,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-size:1.6rem;font-weight:900;letter-spacing:0.08em;
+  background:linear-gradient(90deg,#00d4ff,#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav-logo span{color:var(--accent);-webkit-text-fill-color:var(--accent);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--accent);}
+.btn-whatsapp{
+  background:var(--green);color:#fff;border:none;
+  padding:.55rem 1.2rem;border-radius:6px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:.85rem;
+  cursor:pointer;text-decoration:none;
+  display:flex;align-items:center;gap:.4rem;
+  transition:transform .2s,box-shadow .2s;
+  white-space:nowrap;
+}
+.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,211,102,.4);}
+
+/* SECTIONS */
+section{position:relative;z-index:1;}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:100px 5% 60px;
+}
+.hero-badge{
+  background:rgba(0,212,255,.1);border:1px solid var(--border);
+  color:var(--accent);font-size:.78rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;padding:.35rem 1rem;border-radius:20px;
+  margin-bottom:1.5rem;display:inline-block;
+}
+#hero h1{
+  font-size:clamp(2.5rem,7vw,5.5rem);font-weight:900;line-height:1.05;
+  margin-bottom:1.2rem;
+  background:linear-gradient(135deg,#fff 30%,#00d4ff 70%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+#hero p{
+  font-size:clamp(1rem,2.5vw,1.3rem);color:var(--muted);
+  max-width:600px;margin:0 auto 2.5rem;line-height:1.7;
+}
+.hero-stats{
+  display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;
+  margin-bottom:3rem;
+}
+.hero-stat{text-align:center;}
+.hero-stat .num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:2rem;font-weight:600;color:var(--accent);
+}
+.hero-stat .label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--accent);color:#060d1a;
+  padding:.8rem 2rem;border-radius:8px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:1rem;
+  cursor:pointer;border:none;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.4);}
+.btn-outline{
+  background:transparent;color:var(--accent);
+  border:1px solid var(--accent);padding:.8rem 2rem;border-radius:8px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:1rem;
+  cursor:pointer;text-decoration:none;
+  transition:all .2s;
+}
+.btn-outline:hover{background:rgba(0,212,255,.1);}
+
+/* HOW IT WORKS */
+#how{padding:100px 5%;text-align:center;}
+.section-title{
+  font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;
+  margin-bottom:.5rem;
+}
+.section-sub{color:var(--muted);font-size:1rem;margin-bottom:3.5rem;}
+.steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.5rem;max-width:1000px;margin:0 auto;
+}
+.step{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;padding:2rem 1.5rem;
+  transition:transform .3s,border-color .3s;
+  position:relative;
+}
+.step:hover{transform:translateY(-6px);border-color:var(--accent);}
+.step-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;color:var(--accent);letter-spacing:.1em;
+  margin-bottom:.8rem;
+}
+.step-icon{font-size:2.5rem;margin-bottom:.8rem;}
+.step h3{font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+.step p{font-size:.85rem;color:var(--muted);line-height:1.6;}
+.disclaimer{
+  margin-top:2rem;font-size:.8rem;color:var(--muted);
+  background:rgba(0,212,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:.8rem 1.2rem;display:inline-block;
+}
+
+/* SIMULATOR */
+#simulator{padding:100px 5%;text-align:center;}
+.sim-wrap{
+  max-width:900px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;
+}
+@media(max-width:700px){.sim-wrap{grid-template-columns:1fr;}}
+
+/* LIFT VISUAL */
+.lift{
+  width:220px;height:320px;margin:0 auto;
+  background:linear-gradient(180deg,#1a2a40,#0f1f38);
+  border:3px solid #2a4060;border-radius:12px;
+  position:relative;box-shadow:0 0 40px rgba(0,212,255,.15);
+  overflow:hidden;
+}
+.lift-top{
+  height:30px;background:#0f1f38;
+  border-bottom:2px solid #2a4060;
+  display:flex;align-items:center;justify-content:center;
+  gap:4px;
+}
+.lift-dot{width:6px;height:6px;border-radius:50%;background:#2a4060;}
+.lift-dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.lift-screen{
+  width:calc(100% - 20px);height:160px;
+  margin:10px auto 0;
+  background:#060d1a;border-radius:8px;
+  border:2px solid #1a3050;
+  overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.lift-screen-content{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:8px;
+  font-size:.7rem;
+  transition:all .3s;
+}
+.lift-scan{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent,rgba(0,212,255,.1),transparent);
+  animation:scan 1s ease-in-out;
+  opacity:0;
+}
+@keyframes scan{0%{transform:translateY(-100%);opacity:1;}100%{transform:translateY(100%);opacity:0;}}
+.lift-floor{
+  position:absolute;bottom:8px;width:calc(100% - 20px);
+  height:28px;background:#0f1f38;border-radius:6px;
+  left:10px;display:flex;align-items:center;justify-content:center;
+  gap:6px;
+}
+.floor-btn{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid #2a4060;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.55rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+}
+.floor-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.lift-doors{
+  position:absolute;top:30px;left:0;right:0;bottom:0;
+  pointer-events:none;
+}
+.door-l,.door-r{
+  position:absolute;top:0;bottom:0;width:50%;
+  background:linear-gradient(90deg,#1a2a40,#0d1825);
+  transition:transform .6s ease;
+}
+.door-l{left:0;transform-origin:left;}
+.door-r{right:0;transform-origin:right;}
+.doors-open .door-l{transform:translateX(-100%);}
+.doors-open .door-r{transform:translateX(100%);}
+
+/* AUDIENCE BUTTONS */
+.audience-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:.6rem;
+}
+.aud-btn{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--white);padding:.6rem .8rem;border-radius:8px;
+  font-family:'Exo 2',sans-serif;font-size:.82rem;font-weight:600;
+  cursor:pointer;text-align:left;
+  transition:all .2s;
+}
+.aud-btn:hover{border-color:var(--accent);background:rgba(0,212,255,.08);}
+.aud-btn.active{border-color:var(--accent);background:rgba(0,212,255,.15);color:var(--accent);}
+.aud-btn.full{grid-column:1/-1;}
+.scan-status{
+  margin-top:1rem;min-height:44px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:.6rem 1rem;font-size:.8rem;
+  font-family:'JetBrains Mono',monospace;color:var(--accent);
+  text-align:left;
+}
+.progress-bar{
+  height:3px;background:#1a2a40;border-radius:2px;
+  margin-top:.4rem;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:var(--accent);border-radius:2px;
+  width:0%;transition:width .8s ease;
+}
+
+/* AD CARDS in screen */
+.ad-card{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px;border-radius:6px;
+  font-size:.6rem;text-align:center;
+}
+
+/* TARGETING */
+#targeting{padding:80px 5%;}
+.targeting-wrap{max-width:900px;margin:0 auto;}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:2rem;}
+.t-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;padding:1.5rem;
+}
+.t-card h3{font-size:.95rem;font-weight:700;margin-bottom:1rem;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;}
+.toggle-group{display:flex;flex-direction:column;gap:.6rem;}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-label{font-size:.88rem;color:var(--muted);}
+.toggle{position:relative;width:42px;height:22px;cursor:pointer;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{
+  position:absolute;inset:0;background:#1a2a40;border-radius:11px;
+  border:1px solid #2a4060;transition:all .3s;
+}
+.toggle input:checked ~ .toggle-track{background:var(--accent2);border-color:var(--accent);}
+.toggle-thumb{
+  position:absolute;top:2px;left:2px;
+  width:16px;height:16px;border-radius:50%;
+  background:#4a6080;transition:transform .3s,background .3s;
+}
+.toggle input:checked ~ .toggle-thumb{transform:translateX(20px);background:#fff;}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:.5rem;}
+.cb-chip{
+  padding:.3rem .7rem;border-radius:20px;
+  border:1px solid var(--border);
+  font-size:.8rem;color:var(--muted);cursor:pointer;
+  transition:all .2s;user-select:none;
+}
+.cb-chip.active{border-color:var(--accent);background:rgba(0,212,255,.1);color:var(--accent);}
+.accuracy-bar{
+  margin-top:1.5rem;background:var(--bg2);
+  border:1px solid var(--border);border-radius:12px;padding:1.2rem;
+}
+.acc-label{font-size:.85rem;color:var(--muted);margin-bottom:.6rem;}
+.acc-track{height:8px;background:#1a2a40;border-radius:4px;overflow:hidden;}
+.acc-fill{
+  height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));
+  border-radius:4px;transition:width .6s ease;width:45%;
+}
+.acc-value{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:600;color:var(--accent);margin-top:.4rem;}
+
+/* CALCULATOR */
+#calculator{padding:100px 5%;}
+.calc-wrap{max-width:960px;margin:0 auto;}
+.sliders-block{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:2.5rem;margin-bottom:2rem;
+}
+.slider-row{margin-bottom:1.8rem;}
+.slider-row:last-child{margin-bottom:0;}
+.slider-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:.8rem;
+}
+.slider-name{font-size:.9rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.slider-val{
+  font-family:'JetBrains Mono',monospace;font-size:1.1rem;
+  font-weight:600;color:var(--accent);
+}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent) var(--pct,50%),#1a2a40 var(--pct,50%));
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);border:3px solid #060d1a;
+  box-shadow:0 0 12px rgba(0,212,255,.5);
+  transition:transform .2s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.day-scenarios{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;
+  margin-bottom:2rem;
+}
+@media(max-width:600px){.day-scenarios{grid-template-columns:1fr;}}
+.scenario-card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;padding:1.2rem;text-align:center;
+}
+.scenario-card .sc-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+.scenario-card .sc-shows{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:600;color:var(--white);}
+.scenario-card .sc-price{font-family:'JetBrains Mono',monospace;font-size:.95rem;color:var(--accent);margin-top:.2rem;}
+.metrics-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1rem;margin-bottom:2rem;
+}
+.metric-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:1.4rem;text-align:center;
+}
+.metric-card .m-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;}
+.metric-card .m-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--accent);}
+.metric-card .m-sub{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+.compare-table{
+  width:100%;border-collapse:collapse;
+  background:var(--bg2);border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);margin-bottom:2rem;
+}
+.compare-table th{
+  background:var(--bg3);padding:1rem;
+  font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);font-weight:700;
+}
+.compare-table th:first-child{text-align:left;}
+.compare-table td{
+  padding:.9rem 1rem;
+  font-family:'JetBrains Mono',monospace;font-size:.9rem;
+  border-top:1px solid var(--border);text-align:center;
+}
+.compare-table td:first-child{text-align:left;color:var(--muted);font-family:'Exo 2',sans-serif;}
+.compare-table .col-smart{color:var(--accent);}
+.compare-table .highlight{color:var(--green);font-weight:600;}
+.gauge-wrap{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:2rem;text-align:center;margin-bottom:2rem;
+}
+.gauge-title{font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem;}
+
+/* SCENARIOS */
+#scenarios{padding:60px 5%;}
+.scenarios-wrap{max-width:960px;margin:0 auto;}
+.sc-controls{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.btn-save{
+  background:rgba(0,212,255,.1);border:1px solid var(--accent);
+  color:var(--accent);padding:.65rem 1.4rem;border-radius:8px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:.9rem;
+  cursor:pointer;transition:all .2s;
+}
+.btn-save:hover{background:rgba(0,212,255,.2);}
+.btn-clear{
+  background:transparent;border:1px solid rgba(255,255,255,.1);
+  color:var(--muted);padding:.65rem 1.4rem;border-radius:8px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:.9rem;
+  cursor:pointer;transition:all .2s;
+}
+.btn-clear:hover{border-color:var(--muted);}
+.scenarios-table-wrap{overflow-x:auto;}
+.sc-table{
+  width:100%;border-collapse:collapse;
+  background:var(--bg2);border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.sc-table th{
+  background:var(--bg3);padding:.8rem 1rem;
+  font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);font-weight:700;text-align:center;
+}
+.sc-table td{
+  padding:.8rem 1rem;text-align:center;
+  font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  border-top:1px solid var(--border);color:var(--white);
+}
+.sc-table tr:hover td{background:rgba(0,212,255,.03);}
+.roi-badge{
+  display:inline-block;padding:.2rem .6rem;border-radius:20px;
+  font-size:.75rem;font-weight:700;
+}
+.roi-high{background:rgba(37,211,102,.15);color:var(--green);}
+.roi-med{background:rgba(255,180,0,.15);color:#ffb400;}
+.roi-low{background:rgba(255,80,80,.15);color:#ff5050;}
+.sc-empty{text-align:center;color:var(--muted);padding:2rem;font-size:.9rem;}
+
+/* CONTACT */
+#contact{padding:100px 5%;text-align:center;}
+.contact-wrap{max-width:600px;margin:0 auto;}
+.contact-brand{
+  font-size:3rem;font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(90deg,#00d4ff,#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:.3rem;
+}
+.contact-phone{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.6rem;font-weight:600;color:var(--white);
+  margin:1rem 0;
+}
+.wa-big{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--green);color:#fff;
+  padding:1rem 2.5rem;border-radius:50px;
+  font-family:'Exo 2',sans-serif;font-weight:700;font-size:1.1rem;
+  text-decoration:none;margin:1rem 0 2.5rem;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(37,211,102,.3);
+}
+.wa-big:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(37,211,102,.5);}
+.form-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:2.5rem;text-align:left;
+}
+.form-card h3{font-size:1.2rem;font-weight:700;margin-bottom:1.5rem;text-align:center;}
+.form-group{margin-bottom:1.2rem;}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem;}
+.form-group input,
+.form-group select{
+  width:100%;background:#0f1f38;
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--white);padding:.8rem 1rem;
+  font-family:'Exo 2',sans-serif;font-size:.95rem;
+  outline:none;transition:border-color .2s;
+  -webkit-appearance:none;
+}
+.form-group input:focus,
+.form-group select:focus{border-color:var(--accent);}
+.form-group select option{background:#0f1f38;}
+.btn-submit{
+  width:100%;background:var(--accent);color:#060d1a;
+  padding:.9rem;border-radius:10px;
+  font-family:'Exo 2',sans-serif;font-weight:900;font-size:1rem;
+  border:none;cursor:pointer;letter-spacing:.05em;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.4);}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;
+  backdrop-filter:blur(6px);
+}
+.modal.show{opacity:1;pointer-events:all;}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--accent);
+  border-radius:20px;padding:3rem;text-align:center;
+  max-width:440px;width:90%;
+  transform:scale(.9);transition:transform .3s;
+  box-shadow:0 0 60px rgba(0,212,255,.2);
+}
+.modal.show .modal-box{transform:scale(1);}
+.modal-icon{font-size:3rem;margin-bottom:1rem;}
+.modal-box h2{font-size:1.5rem;font-weight:900;margin-bottom:.8rem;}
+.modal-box p{color:var(--muted);line-height:1.7;margin-bottom:1.5rem;}
+.modal-box .modal-phone{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.2rem;color:var(--accent);margin-bottom:1.5rem;
+}
+.btn-modal-close{
+  background:var(--accent);color:#060d1a;
+  padding:.7rem 2rem;border-radius:8px;border:none;
+  font-family:'Exo 2',sans-serif;font-weight:700;cursor:pointer;font-size:.95rem;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:2rem 5%;text-align:center;
+  color:var(--muted);font-size:.82rem;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp .7s ease forwards;}
+
+/* ===== TABLET ===== */
+@media(max-width:900px){
+  .sim-wrap{grid-template-columns:1fr;gap:2rem;}
+  .lift{width:200px;height:290px;}
+  .lift-screen{height:140px;}
+  .steps{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+  nav{padding:0 4%;}
+  .nav-links{display:none;}
+  .nav-logo{font-size:1.3rem;}
+  .btn-whatsapp{font-size:.78rem;padding:.45rem .9rem;}
+  #hero{padding:80px 4% 50px;}
+  .hero-stats{gap:1.2rem;}
+  .hero-stat .num{font-size:1.5rem;}
+  .day-scenarios{grid-template-columns:repeat(2,1fr);}
+  .sliders-block{padding:1.4rem;}
+  .metrics-grid{grid-template-columns:repeat(2,1fr);}
+  .t-grid{grid-template-columns:1fr;}
+  .compare-table{font-size:.78rem;}
+  .compare-table th,.compare-table td{padding:.6rem .7rem;}
+  section{padding-left:4%;padding-right:4%;}
+  #how,#simulator,#targeting,#calculator,#scenarios,#contact{padding-left:4%;padding-right:4%;}
+  .contact-brand{font-size:2.2rem;}
+  .contact-phone{font-size:1.3rem;}
+  .form-card{padding:1.5rem;}
+}
+
+@media(max-width:480px){
+  .sim-wrap{gap:1.5rem;}
+  .lift{width:180px;height:270px;}
+  .lift-screen{height:130px;}
+  .audience-grid{grid-template-columns:1fr;}
+  .aud-btn.full{grid-column:1;}
+  .hero-stats{gap:.9rem;}
+  .hero-stat .num{font-size:1.3rem;}
+  .hero-stat .label{font-size:.7rem;}
+  .steps{grid-template-columns:1fr;}
+  .day-scenarios{grid-template-columns:1fr;}
+  .metrics-grid{grid-template-columns:1fr;}
+  .section-title{font-size:1.6rem;}
+  .sliders-block{padding:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SMART<span>LIFT</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">Как работает</a></li>
+    <li><a href="#simulator">Симулятор</a></li>
+    <li><a href="#calculator">Калькулятор</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <a class="btn-whatsapp" href="https://wa.me/77007057057" target="_blank">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.122.555 4.122 1.528 5.86L0 24l6.302-1.513A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.802 9.802 0 01-5.022-1.376l-.36-.214-3.742.981.997-3.648-.235-.374A9.818 9.818 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+    WhatsApp
+  </a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">🚀 AI-таргетированная реклама нового поколения</div>
+  <h1>Умная реклама<br>в каждом лифте</h1>
+  <p>SMARTLIFT определяет пол и возраст посетителя за 0.3 секунды и показывает именно ту рекламу, которая нужна. Точный таргетинг. Живая аудитория. 20 ₸ за показ.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">0.3с</div><div class="label">Время реакции AI</div></div>
+    <div class="hero-stat"><div class="num">20₸</div><div class="label">За 1 показ</div></div>
+    <div class="hero-stat"><div class="num">до 1000</div><div class="label">Лифтов в сети</div></div>
+    <div class="hero-stat"><div class="num">+80%</div><div class="label">Точность таргетинга</div></div>
+  </div>
+  <div class="hero-buttons">
+    <a href="#calculator" class="btn-primary">Рассчитать стоимость</a>
+    <a href="#simulator" class="btn-outline">Смотреть демо</a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-title">Как это работает</div>
+  <div class="section-sub">Четыре шага от входа в лифт до показа рекламы</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">// 01</div>
+      <div class="step-icon">📷</div>
+      <h3>Камера фиксирует</h3>
+      <p>AI-камера фиксирует момент входа человека в лифт</p>
+    </div>
+    <div class="step">
+      <div class="step-num">// 02</div>
+      <div class="step-icon">🤖</div>
+      <h3>AI анализирует</h3>
+      <p>Система определяет пол и возраст менее чем за 1 секунду</p>
+    </div>
+    <div class="step">
+      <div class="step-num">// 03</div>
+      <div class="step-icon">🎯</div>
+      <h3>Выбирает рекламу</h3>
+      <p>Из базы рекламодателей подбирается релевантный контент</p>
+    </div>
+    <div class="step">
+      <div class="step-num">// 04</div>
+      <div class="step-icon">📺</div>
+      <h3>Показывает ролик</h3>
+      <p>Экран в лифте транслирует персонализированную рекламу</p>
+    </div>
+  </div>
+  <div class="disclaimer">🔒 Система не сохраняет фотографии и не идентифицирует личность — только определяет демографическую группу</div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulator">
+  <div class="section-title">Симулятор лифта</div>
+  <div class="section-sub">Нажмите кто зашёл в лифт — AI подберёт рекламу</div>
+  <div class="sim-wrap">
+    <!-- LIFT -->
+    <div>
+      <div class="lift" id="liftEl">
+        <div class="lift-top">
+          <div class="lift-dot on" id="dot1"></div>
+          <div class="lift-dot" id="dot2"></div>
+          <div class="lift-dot" id="dot3"></div>
+        </div>
+        <div class="lift-screen">
+          <div class="lift-screen-content" id="screenContent">
+            <div style="color:#2a4060;font-size:.75rem;font-family:'JetBrains Mono',monospace;">ожидание<br>входа...</div>
+          </div>
+          <div class="lift-scan" id="scanLine"></div>
+        </div>
+        <div class="lift-floor">
+          <div class="floor-btn active">1</div>
+          <div class="floor-btn">3</div>
+          <div class="floor-btn">7</div>
+          <div class="floor-btn">12</div>
+        </div>
+        <div class="lift-doors" id="liftDoors">
+          <div class="door-l"></div>
+          <div class="door-r"></div>
+        </div>
+      </div>
+      <div class="scan-status" id="scanStatus">
+        <span id="scanText">Ожидание...</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <!-- AUDIENCE BUTTONS -->
+    <div>
+      <div style="font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;">Кто зашёл в лифт?</div>
+      <div class="audience-grid">
+        <button class="aud-btn" onclick="simulateAd('m18')">👨 Мужчина 18–25</button>
+        <button class="aud-btn" onclick="simulateAd('m26')">👨 Мужчина 26–45</button>
+        <button class="aud-btn" onclick="simulateAd('m46')">👨 Мужчина 46+</button>
+        <button class="aud-btn" onclick="simulateAd('f18')">👩 Женщина 18–25</button>
+        <button class="aud-btn" onclick="simulateAd('f26')">👩 Женщина 26–45</button>
+        <button class="aud-btn" onclick="simulateAd('f46')">👩 Женщина 46+</button>
+        <button class="aud-btn full" onclick="simulateAd('mix')">👫 Смешанная группа</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TARGETING -->
+<section id="targeting">
+  <div class="targeting-wrap">
+    <div class="section-title" style="text-align:center;">Настройки таргетинга</div>
+    <div class="section-sub" style="text-align:center;">Включайте параметры — калькулятор пересчитывается автоматически</div>
+
+    <div class="t-grid">
+      <!-- ПОЛ -->
+      <div class="t-card">
+        <h3>Пол аудитории</h3>
+        <div class="checkbox-group" id="genderChips">
+          <div class="cb-chip active" data-val="all" onclick="toggleChip(this,'gender')">Все</div>
+          <div class="cb-chip" data-val="male" onclick="toggleChip(this,'gender')">👨 Мужчины</div>
+          <div class="cb-chip" data-val="female" onclick="toggleChip(this,'gender')">👩 Женщины</div>
+        </div>
+      </div>
+
+      <!-- ВОЗРАСТ -->
+      <div class="t-card">
+        <h3>Возраст</h3>
+        <div class="checkbox-group" id="ageChips">
+          <div class="cb-chip active" data-val="all" onclick="toggleChip(this,'age')">Все</div>
+          <div class="cb-chip" data-val="18" onclick="toggleChip(this,'age')">18–25</div>
+          <div class="cb-chip" data-val="26" onclick="toggleChip(this,'age')">26–35</div>
+          <div class="cb-chip" data-val="36" onclick="toggleChip(this,'age')">36–45</div>
+          <div class="cb-chip" data-val="46" onclick="toggleChip(this,'age')">46+</div>
+        </div>
+      </div>
+
+      <!-- ВРЕМЯ -->
+      <div class="t-card">
+        <h3>Время показа</h3>
+        <div class="toggle-group">
+          <div class="toggle-row">
+            <span class="toggle-label">🌅 Утро 7:00–10:00</span>
+            <label class="toggle"><input type="checkbox" id="t_morning" onchange="updateAccuracy()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">☀️ День 10:00–18:00</span>
+            <label class="toggle"><input type="checkbox" id="t_day" checked onchange="updateAccuracy()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">🌆 Вечер 18:00–22:00</span>
+            <label class="toggle"><input type="checkbox" id="t_evening" checked onchange="updateAccuracy()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ТИП ЗДАНИЯ -->
+      <div class="t-card">
+        <h3>Тип здания</h3>
+        <div class="checkbox-group" id="buildingChips">
+          <div class="cb-chip active" data-val="all" onclick="toggleChip(this,'building')">Все</div>
+          <div class="cb-chip" data-val="home" onclick="toggleChip(this,'building')">🏠 Жилой дом</div>
+          <div class="cb-chip" data-val="biz" onclick="toggleChip(this,'building')">🏢 Бизнес-центр</div>
+          <div class="cb-chip" data-val="mall" onclick="toggleChip(this,'building')">🛍️ ТРЦ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCURACY BAR -->
+    <div class="accuracy-bar" style="margin-top:1.5rem;">
+      <div class="acc-label">Точность таргетинга (% целевых показов от общего трафика)</div>
+      <div class="acc-track"><div class="acc-fill" id="accFill"></div></div>
+      <div class="acc-value" id="accValue">45%</div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="calc-wrap">
+    <div class="section-title" style="text-align:center;margin-bottom:.5rem;">Калькулятор бюджета</div>
+    <div class="section-sub" style="text-align:center;">Цена за 1 показ — фиксированно <span style="color:var(--accent);font-weight:700;">20 ₸</span></div>
+
+    <div class="sliders-block">
+      <!-- ЛИФТЫ -->
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">🏢 Количество лифтов</span>
+          <span class="slider-val" id="liftVal">100</span>
+        </div>
+        <input type="range" id="liftSlider" min="1" max="1000" value="100" oninput="updateCalc()">
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.3rem;"><span>1</span><span>500</span><span>1000</span></div>
+      </div>
+
+      <!-- ДНИ -->
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">📅 Длительность кампании</span>
+          <span class="slider-val" id="daysVal">30 дней</span>
+        </div>
+        <input type="range" id="daysSlider" min="7" max="90" value="30" oninput="updateCalc()">
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.3rem;"><span>7 дней</span><span>45 дней</span><span>90 дней</span></div>
+      </div>
+
+      <!-- КОНВЕРСИЯ -->
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-name">📈 Конверсия с показа</span>
+          <span class="slider-val" id="convVal">2%</span>
+        </div>
+        <input type="range" id="convSlider" min="5" max="50" value="20" oninput="updateCalc()">
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.3rem;"><span>0.5%</span><span>2.5%</span><span>5%</span></div>
+      </div>
+    </div>
+
+    <!-- DAY SCENARIOS -->
+    <div class="day-scenarios">
+      <div class="scenario-card">
+        <div class="sc-label">В день</div>
+        <div class="sc-shows" id="showsDay">—</div>
+        <div class="sc-price" id="priceDay">—</div>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-label">За неделю</div>
+        <div class="sc-shows" id="showsWeek">—</div>
+        <div class="sc-price" id="priceWeek">—</div>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-label">За месяц</div>
+        <div class="sc-shows" id="showsMonth">—</div>
+        <div class="sc-price" id="priceMonth">—</div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="m-label">Всего показов</div>
+        <div class="m-value" id="mTotal">—</div>
+        <div class="m-sub">за кампанию</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Целевых показов</div>
+        <div class="m-value" id="mTarget">—</div>
+        <div class="m-sub">с таргетингом</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Бюджет</div>
+        <div class="m-value" id="mBudget">—</div>
+        <div class="m-sub">тенге</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Лиды / обращения</div>
+        <div class="m-value" id="mLeads">—</div>
+        <div class="m-sub">прогноз</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">CPA (стоимость лида)</div>
+        <div class="m-value" id="mCpa">—</div>
+        <div class="m-sub">тенге</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Экономия vs без AI</div>
+        <div class="m-value" style="color:var(--green)" id="mSave">—</div>
+        <div class="m-sub">за счёт таргетинга</div>
+      </div>
+    </div>
+
+    <!-- COMPARE TABLE -->
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Показатель</th>
+          <th>Без таргетинга</th>
+          <th class="col-smart">С SMARTLIFT AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Показов</td><td id="ct_shows_no">—</td><td class="col-smart" id="ct_shows_ai">—</td></tr>
+        <tr><td>Целевых показов</td><td id="ct_target_no">—</td><td class="col-smart" id="ct_target_ai">—</td></tr>
+        <tr><td>CPA (₸)</td><td id="ct_cpa_no">—</td><td class="col-smart highlight" id="ct_cpa_ai">—</td></tr>
+        <tr><td>Лидов</td><td id="ct_leads_no">—</td><td class="col-smart highlight" id="ct_leads_ai">—</td></tr>
+      </tbody>
+    </table>
+
+    <!-- GAUGE -->
+    <div class="gauge-wrap">
+      <div class="gauge-title">ROI-индикатор</div>
+      <canvas id="roiGauge" width="300" height="170" style="max-width:300px;"></canvas>
+      <div id="roiLabel" style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:var(--accent);margin-top:.5rem;">—</div>
+    </div>
+
+    <!-- SAVE SCENARIO -->
+    <div class="sc-controls">
+      <button class="btn-save" onclick="saveScenario()">💾 Сохранить сценарий</button>
+      <button class="btn-clear" onclick="clearScenarios()">Очистить</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCENARIOS -->
+<section id="scenarios">
+  <div class="scenarios-wrap">
+    <div class="section-title" style="text-align:center;margin-bottom:1.5rem;">Сравнение сценариев</div>
+    <div class="scenarios-table-wrap">
+      <table class="sc-table" id="scTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Лифтов</th>
+            <th>Дней</th>
+            <th>Бюджет (₸)</th>
+            <th>CPA (₸)</th>
+            <th>Лиды</th>
+            <th>ROI</th>
+          </tr>
+        </thead>
+        <tbody id="scBody">
+          <tr><td colspan="7" class="sc-empty">Сохраните сценарии для сравнения (макс. 3)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="contact-brand">SMARTLIFT</div>
+    <div style="color:var(--muted);margin-bottom:.5rem;">Умная реклама в каждом лифте</div>
+    <div class="contact-phone">+7 700 705 705</div>
+    <a class="wa-big" href="https://wa.me/77007057057" target="_blank">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.122.555 4.122 1.528 5.86L0 24l6.302-1.513A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.802 9.802 0 01-5.022-1.376l-.36-.214-3.742.981.997-3.648-.235-.374A9.818 9.818 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+      Написать в WhatsApp
+    </a>
+    <div class="form-card">
+      <h3>Получить коммерческое предложение</h3>
+      <div class="form-group">
+        <label>Название компании</label>
+        <input type="text" id="f_company" placeholder="ТОО «Название»">
+      </div>
+      <div class="form-group">
+        <label>Сфера бизнеса</label>
+        <select id="f_sphere">
+          <option value="">Выберите...</option>
+          <option>Розничная торговля</option>
+          <option>Банки и финансы</option>
+          <option>Медицина и фармация</option>
+          <option>Авто и транспорт</option>
+          <option>Недвижимость</option>
+          <option>Рестораны и доставка</option>
+          <option>Косметика и beauty</option>
+          <option>IT и технологии</option>
+          <option>Образование</option>
+          <option>Другое</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="f_email" placeholder="email@company.kz">
+      </div>
+      <div class="form-group">
+        <label>Желаемое количество лифтов</label>
+        <input type="number" id="f_lifts" placeholder="Например: 50" min="1" max="1000">
+      </div>
+      <button class="btn-submit" onclick="submitForm()">Получить КП →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 SMARTLIFT — AI-таргетированная реклама в лифтах &nbsp;·&nbsp; +7 700 705 705 &nbsp;·&nbsp;
+  <a href="https://wa.me/77007057057" style="color:var(--green);text-decoration:none;">WhatsApp</a>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <h2>Заявка отправлена!</h2>
+    <p>Менеджер SMARTLIFT свяжется с вами в WhatsApp в течение <strong>1 часа</strong></p>
+    <div class="modal-phone">+7 700 705 705</div>
+    <button class="btn-modal-close" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   AD DATA
+============================================================ */
+const adData = {
+  m18: {label:'Авто / Гаджеты / Спорт', emoji:'🚗', color:'#1a3a5c', text:'НОВЫЙ\nSAMSUNG\nGALAXY', sub:'Технологии будущего'},
+  m26: {label:'Бизнес / Инвестиции', emoji:'💼', color:'#1a2a3c', text:'ИНВЕСТИРУЙ\nСЕГОДНЯ', sub:'Halyk Invest'},
+  m46: {label:'Медицина / Банки', emoji:'🏦', color:'#0f2030', text:'KASPI\nКРЕДИТ', sub:'0% на 12 месяцев'},
+  f18: {label:'Косметика / Мода', emoji:'💄', color:'#3a1a30', text:'НОВАЯ\nКОЛЛЕКЦИЯ', sub:'Spring Beauty 2025'},
+  f26: {label:'Фитнес / Дети', emoji:'🏋️', color:'#1a2a20', text:'FITNESS\nCLUB', sub:'Первый месяц бесплатно'},
+  f46: {label:'Аптеки / Туризм', emoji:'✈️', color:'#1a1a3a', text:'ТУРЫ\nПО КАЗАХСТАНУ', sub:'от 35 000 ₸'},
+  mix: {label:'Доставка / Маркетплейс', emoji:'🛒', color:'#2a2a1a', text:'KASPI\nМАГАЗИН', sub:'Доставка за 1 час'},
+};
+
+let scanning = false;
+let doorsCurrentlyOpen = false;
+
+function runScan(type) {
+  const doors = document.getElementById('liftDoors');
+  const fill  = document.getElementById('progressFill');
+  const txt   = document.getElementById('scanText');
+  const scan  = document.getElementById('scanLine');
+
+  fill.style.width = '0%';
+  txt.textContent = '🤖 SMARTLIFT AI сканирует...';
+  scan.style.animation = 'none';
+  scan.style.opacity = '1';
+  setTimeout(()=>{ scan.style.animation = 'scan 0.8s ease-in-out'; }, 50);
+
+  let p = 0;
+  const interval = setInterval(()=>{
+    p += 12;
+    fill.style.width = Math.min(p,100)+'%';
+    if(p >= 100) clearInterval(interval);
+  }, 80);
+
+  setTimeout(()=>{
+    const ad = adData[type];
+    const screen = document.getElementById('screenContent');
+    screen.innerHTML = `
+      <div style="width:100%;height:100%;background:${ad.color};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border-radius:6px;">
+        <div style="font-size:1.8rem;">${ad.emoji}</div>
+        <div style="font-size:.65rem;font-weight:900;text-align:center;line-height:1.3;color:#fff;white-space:pre-line;">${ad.text}</div>
+        <div style="font-size:.5rem;color:rgba(255,255,255,.65);margin-top:4px;">${ad.sub}</div>
+      </div>`;
+    txt.textContent = `✅ Реклама: ${ad.label} | Реакция: 0.3с`;
+    doors.classList.add('doors-open');
+    doorsCurrentlyOpen = true;
+    scanning = false;
+  }, 900);
+}
+
+function simulateAd(type) {
+  if(scanning) return;
+  scanning = true;
+
+  document.querySelectorAll('.aud-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const doors = document.getElementById('liftDoors');
+
+  if(doorsCurrentlyOpen) {
+    // Close doors first, then re-scan for new category
+    doors.classList.remove('doors-open');
+    doorsCurrentlyOpen = false;
+    setTimeout(()=>{ runScan(type); }, 700);
+  } else {
+    runScan(type);
+  }
+}
+
+/* ============================================================
+   TARGETING
+============================================================ */
+let targeting = {gender:'all', age:'all', building:'all'};
+
+function toggleChip(el, group) {
+  const container = el.parentElement;
+  const val = el.dataset.val;
+  if(val === 'all') {
+    container.querySelectorAll('.cb-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    targeting[group] = 'all';
+  } else {
+    const allChip = container.querySelector('[data-val="all"]');
+    allChip.classList.remove('active');
+    el.classList.toggle('active');
+    const active = [...container.querySelectorAll('.cb-chip.active')].map(c=>c.dataset.val).filter(v=>v!=='all');
+    if(active.length === 0) { allChip.classList.add('active'); targeting[group] = 'all'; }
+    else targeting[group] = active;
+  }
+  updateAccuracy();
+  updateCalc();
+}
+
+function getAccuracy() {
+  let acc = 40;
+  if(targeting.gender !== 'all') acc += 15;
+  if(targeting.age !== 'all') {
+    const cnt = Array.isArray(targeting.age) ? targeting.age.length : 1;
+    acc += Math.max(5, 20 - cnt*3);
+  }
+  if(targeting.building !== 'all') acc += 10;
+  if(document.getElementById('t_morning').checked) acc += 3;
+  if(document.getElementById('t_evening').checked) acc += 7;
+  return Math.min(acc, 92);
+}
+
+function updateAccuracy() {
+  const acc = getAccuracy();
+  document.getElementById('accFill').style.width = acc+'%';
+  document.getElementById('accValue').textContent = acc+'%';
+  updateCalc();
+}
+
+/* ============================================================
+   CALCULATOR
+============================================================ */
+const PRICE_PER_SHOW = 20;
+const SHOWS_PER_LIFT_DAY = 120;
+let savedScenarios = [];
+let gaugeChart = null;
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('ru-RU');
+}
+
+function updateSliderBg(el) {
+  const min = +el.min, max = +el.max, val = +el.value;
+  const pct = ((val-min)/(max-min)*100).toFixed(1)+'%';
+  el.style.setProperty('--pct', pct);
+}
+
+function updateCalc() {
+  const lifts = +document.getElementById('liftSlider').value;
+  const days  = +document.getElementById('daysSlider').value;
+  const conv  = +document.getElementById('convSlider').value / 1000;
+  const acc   = getAccuracy() / 100;
+
+  document.getElementById('liftVal').textContent = lifts;
+  document.getElementById('daysVal').textContent = days + ' дней';
+  document.getElementById('convVal').textContent = (conv*100).toFixed(1) + '%';
+
+  [document.getElementById('liftSlider'),
+   document.getElementById('daysSlider'),
+   document.getElementById('convSlider')].forEach(updateSliderBg);
+
+  const showsDay   = lifts * SHOWS_PER_LIFT_DAY;
+  const showsWeek  = showsDay * 7;
+  const showsMonth = showsDay * 30;
+  const showsTotal = showsDay * days;
+  const budget     = showsTotal * PRICE_PER_SHOW;
+  const targeted   = Math.round(showsTotal * acc);
+  const leads      = Math.round(targeted * conv);
+  const cpa        = leads > 0 ? Math.round(budget / leads) : 0;
+
+  // Without AI (40% accuracy)
+  const targetedNo  = Math.round(showsTotal * 0.40);
+  const leadsNo     = Math.round(targetedNo * conv * 0.7);
+  const cpaNo       = leadsNo > 0 ? Math.round(budget / leadsNo) : 0;
+  const saving      = cpaNo > 0 ? Math.round((1 - cpa/cpaNo)*100) : 0;
+
+  // Day scenarios
+  document.getElementById('showsDay').textContent  = fmt(showsDay) + ' показов';
+  document.getElementById('priceDay').textContent  = fmt(showsDay * PRICE_PER_SHOW) + ' ₸';
+  document.getElementById('showsWeek').textContent = fmt(showsWeek) + ' показов';
+  document.getElementById('priceWeek').textContent = fmt(showsWeek * PRICE_PER_SHOW) + ' ₸';
+  document.getElementById('showsMonth').textContent= fmt(showsMonth) + ' показов';
+  document.getElementById('priceMonth').textContent= fmt(showsMonth * PRICE_PER_SHOW) + ' ₸';
+
+  // Metrics
+  animVal('mTotal',  fmt(showsTotal));
+  animVal('mTarget', fmt(targeted));
+  animVal('mBudget', fmt(budget));
+  animVal('mLeads',  fmt(leads));
+  animVal('mCpa',    fmt(cpa));
+  document.getElementById('mSave').textContent = saving + '%';
+
+  // Compare table
+  document.getElementById('ct_shows_no').textContent  = fmt(showsTotal);
+  document.getElementById('ct_shows_ai').textContent  = fmt(showsTotal);
+  document.getElementById('ct_target_no').textContent = fmt(targetedNo);
+  document.getElementById('ct_target_ai').textContent = fmt(targeted);
+  document.getElementById('ct_cpa_no').textContent    = fmt(cpaNo) + ' ₸';
+  document.getElementById('ct_cpa_ai').textContent    = fmt(cpa) + ' ₸';
+  document.getElementById('ct_leads_no').textContent  = fmt(leadsNo);
+  document.getElementById('ct_leads_ai').textContent  = fmt(leads);
+
+  // ROI Gauge
+  let roiScore = 0;
+  if(cpa > 0 && cpa < 3000) roiScore = 90;
+  else if(cpa < 8000) roiScore = 60;
+  else if(cpa < 15000) roiScore = 35;
+  else roiScore = 15;
+  updateGauge(roiScore);
+}
+
+function animVal(id, val) {
+  document.getElementById(id).textContent = val;
+}
+
+/* ============================================================
+   GAUGE
+============================================================ */
+function updateGauge(score) {
+  const colors = score > 70 ? ['#25d366','#1a2a40'] : score > 40 ? ['#ffb400','#1a2a40'] : ['#ff5050','#1a2a40'];
+  const label  = score > 70 ? '🟢 Высокий ROI' : score > 40 ? '🟡 Средний ROI' : '🔴 Низкий ROI';
+  document.getElementById('roiLabel').textContent = label;
+
+  if(gaugeChart) {
+    gaugeChart.data.datasets[0].data = [score, 100-score];
+    gaugeChart.data.datasets[0].backgroundColor = colors;
+    gaugeChart.update();
+    return;
+  }
+  const ctx = document.getElementById('roiGauge').getContext('2d');
+  gaugeChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [score, 100-score],
+        backgroundColor: colors,
+        borderWidth: 0,
+        circumference: 180,
+        rotation: 270,
+      }]
+    },
+    options: {
+      cutout: '72%',
+      plugins: { legend: {display:false}, tooltip:{enabled:false} },
+      animation: { duration: 600 }
+    }
+  });
+}
+
+/* ============================================================
+   SCENARIOS
+============================================================ */
+function saveScenario() {
+  if(savedScenarios.length >= 3) { alert('Максимум 3 сценария. Очистите перед сохранением.'); return; }
+  const lifts = +document.getElementById('liftSlider').value;
+  const days  = +document.getElementById('daysSlider').value;
+  const conv  = +document.getElementById('convSlider').value / 1000;
+  const acc   = getAccuracy() / 100;
+  const showsTotal = lifts * SHOWS_PER_LIFT_DAY * days;
+  const budget     = showsTotal * PRICE_PER_SHOW;
+  const targeted   = Math.round(showsTotal * acc);
+  const leads      = Math.round(targeted * conv);
+  const cpa        = leads > 0 ? Math.round(budget / leads) : 0;
+  const roiScore   = cpa < 3000 ? 'high' : cpa < 8000 ? 'med' : 'low';
+  const roiLabel   = roiScore === 'high' ? 'Высокий' : roiScore === 'med' ? 'Средний' : 'Низкий';
+  savedScenarios.push({lifts, days, budget: fmt(budget), cpa: fmt(cpa), leads: fmt(leads), roi: roiScore, roiLabel});
+  renderScenarios();
+}
+
+function clearScenarios() {
+  savedScenarios = [];
+  renderScenarios();
+}
+
+function renderScenarios() {
+  const body = document.getElementById('scBody');
+  if(savedScenarios.length === 0) {
+    body.innerHTML = '<tr><td colspan="7" class="sc-empty">Сохраните сценарии для сравнения (макс. 3)</td></tr>';
+    return;
+  }
+  body.innerHTML = savedScenarios.map((s,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${s.lifts}</td>
+      <td>${s.days}</td>
+      <td>${s.budget} ₸</td>
+      <td>${s.cpa} ₸</td>
+      <td>${s.leads}</td>
+      <td><span class="roi-badge roi-${s.roi}">${s.roiLabel}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   FORM
+============================================================ */
+function submitForm() {
+  const company = document.getElementById('f_company').value.trim();
+  const email   = document.getElementById('f_email').value.trim();
+  if(!company || !email) { alert('Заполните название компании и email'); return; }
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+/* ============================================================
+   INIT
+============================================================ */
+updateAccuracy();
+updateCalc();
+</script>
+</body>
+</html>
